@@ -404,6 +404,7 @@ function renderReasons(reasons) {
 
 function renderFooter(next) {
   const oldest = listInfos
+    .filter((info) => info.source === "url")
     .map((info) => info.fetched_at)
     .filter(Boolean)
     .sort()[0];

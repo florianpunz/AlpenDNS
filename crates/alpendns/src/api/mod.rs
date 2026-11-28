@@ -78,6 +78,7 @@ pub struct HistoryView {
 pub struct ListInfo {
     pub name: String,
     pub entries: usize,
+    pub source: String,
     /// In welchem Format sie gelesen wurde. Steht hier, damit die Metrik
     /// belegen kann, welche Formate im Feld tatsächlich vorkommen.
     pub format: String,

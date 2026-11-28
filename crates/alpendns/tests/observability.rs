@@ -344,6 +344,7 @@ impl StatusSource for Fake {
         vec![ListInfo {
             name: "stevenblack".to_owned(),
             entries: 79_747,
+            source: "url".to_owned(),
             format: "hosts".to_owned(),
             fetched_at: Some("2026-09-23T06:00:00Z".to_owned()),
             published_at: None,
@@ -585,6 +586,7 @@ async fn the_lists_endpoint_delivers_absolute_times() {
     let list = &body[0];
     assert_eq!(list["name"], "stevenblack");
     assert_eq!(list["entries"], 79_747);
+    assert_eq!(list["source"], "url");
     assert_eq!(list["fetched_at"], "2026-09-23T06:00:00Z");
     // Eine Liste aus einer Konfigurationsdatei hat keinen Herausgeber; das Feld
     // ist dann null und nicht etwa ein erfundenes Datum.

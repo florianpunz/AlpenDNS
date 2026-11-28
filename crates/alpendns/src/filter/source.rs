@@ -27,6 +27,15 @@ pub enum Source {
     Url(String),
 }
 
+impl Source {
+    pub const fn kind(&self) -> &'static str {
+        match self {
+            Self::File(_) => "file",
+            Self::Url(_) => "url",
+        }
+    }
+}
+
 /// Eine konfigurierte Liste.
 #[derive(Debug, Clone)]
 pub struct ListSpec {

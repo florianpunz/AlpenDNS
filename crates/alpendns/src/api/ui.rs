@@ -797,6 +797,10 @@ mod tests {
             assert!(INDEX.contains(id), "{id} fehlt");
         }
         assert!(SCRIPT.contains("blocklist entries"));
+        assert!(
+            SCRIPT.contains(".filter((info) => info.source === \"url\")"),
+            "das Alter der Listen zählt lokale Dateien mit, deren mtime nichts über den Abruf sagt"
+        );
         assert!(SCRIPT.contains("persists_to_disk"));
     }
 

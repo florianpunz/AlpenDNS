@@ -872,6 +872,7 @@
       {
         name: "stevenblack-unified",
         entries: 186020,
+        source: "url",
         format: "hosts",
         fetched_at: isoLocal(now - (3 * 3600 + 12 * 60)),
         published_at: isoLocal(now - 26 * 3600),
@@ -879,6 +880,7 @@
       {
         name: "oisd-big",
         entries: 296061,
+        source: "url",
         format: "wildcard",
         fetched_at: isoLocal(now - (3 * 3600 + 14 * 60)),
         published_at: isoLocal(now - 4 * 86400),
@@ -886,6 +888,7 @@
       {
         name: "local-allow",
         entries: 38,
+        source: "file",
         format: "domains",
         fetched_at: isoLocal(now - 19 * 86400),
         published_at: null,

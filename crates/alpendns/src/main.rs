@@ -685,6 +685,7 @@ fn current_lists(source: &PolicySource) -> Vec<ListInfo> {
                 &ListInfo {
                     name: name.to_string(),
                     entries: loaded.get(name).map_or(0, |matcher| matcher.len()),
+                    source: state.lists().source_of(name).unwrap_or("?").to_owned(),
                     format: state
                         .lists()
                         .format_of(name)

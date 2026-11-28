@@ -88,6 +88,13 @@ impl Lists {
             .map(|spec| spec.format.to_string())
     }
 
+    pub fn source_of(&self, name: &str) -> Option<&'static str> {
+        self.specs
+            .iter()
+            .find(|spec| spec.name == name)
+            .map(|spec| spec.source.kind())
+    }
+
     /// Lädt alle Listen.
     ///
     /// `strict` entscheidet, was eine unerreichbare Liste bedeutet: beim
