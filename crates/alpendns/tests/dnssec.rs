@@ -35,8 +35,9 @@ use hickory_net::runtime::TokioRuntimeProvider;
 use hickory_proto::dnssec::crypto::Ed25519SigningKey;
 use hickory_proto::dnssec::rdata::DNSSECRData;
 use hickory_proto::dnssec::rdata::NSEC;
+use hickory_proto::dnssec::rdata::NSEC3;
 use hickory_proto::dnssec::rdata::{DNSKEY, RRSIG};
-use hickory_proto::dnssec::{DnssecSigner, SigningKey as _, TrustAnchors};
+use hickory_proto::dnssec::{DnssecSigner, Nsec3HashAlgorithm, SigningKey as _, TrustAnchors};
 use hickory_proto::op::{DnsRequest, DnsResponse, Message, OpCode, ResponseCode};
 use hickory_proto::rr::rdata::{A, CNAME, SOA};
 use hickory_proto::rr::{DNSClass, Name, RData, Record, RecordSet, RecordType};
@@ -44,6 +45,9 @@ use hickory_proto::rr::{DNSClass, Name, RData, Record, RecordSet, RecordType};
 const ZONE: &str = "example.test.";
 const HOST: &str = "www.example.test.";
 const ALIAS: &str = "alias.example.test.";
+const WILD_ALIAS: &str = "wild.example.test.";
+const WILD_TARGET: &str = "probe.deep.example.test.";
+const WILD_OWNER: &str = "*.deep.example.test.";
 
 fn name(text: &str) -> Name {
     Name::from_ascii(text).expect("gültiger Name")
@@ -120,13 +124,15 @@ impl Zone {
         let inception = time::OffsetDateTime::now_utc() - time::Duration::minutes(1);
         let mut rrsig = RRSIG::from_rrset(rrset, DNSClass::IN, inception, &self.signer)
             .expect("RRSIG erzeugbar");
-        let damaged = match self.damage {
-            Damage::BrokenSignature => RecordType::A,
-            Damage::BrokenCname => RecordType::CNAME,
-            Damage::BrokenProof => RecordType::NSEC,
-            Damage::None | Damage::MissingSignature => RecordType::Unknown(0),
+        let damaged = |record_type: RecordType| match self.damage {
+            Damage::BrokenSignature => record_type == RecordType::A,
+            Damage::BrokenCname => record_type == RecordType::CNAME,
+            Damage::BrokenProof => {
+                record_type == RecordType::NSEC || record_type == RecordType::NSEC3
+            }
+            Damage::None | Damage::MissingSignature => false,
         };
-        if rrset.record_type() == damaged {
+        if damaged(rrset.record_type()) {
             rrsig = broken(&rrsig);
         }
         section.push(Record::from_rdata(
@@ -165,6 +171,16 @@ impl Zone {
                 } else {
                     self.host_nodata(&mut response);
                 }
+            }
+            (name, RecordType::A) if name == self.wild_alias() => {
+                let mut rrset = RecordSet::new(self.wild_alias(), RecordType::CNAME, 0);
+                rrset.add_rdata(RData::CNAME(CNAME(self.wild_target())));
+                rrset.set_ttl(300);
+                self.signed_into(&mut response.answers, &rrset, true);
+                self.wildcard_a(&mut response, &self.wild_target());
+            }
+            (name, RecordType::A) if name == self.wild_target() => {
+                self.wildcard_a(&mut response, &self.wild_target());
             }
             // Alles andere existiert in dieser Zone nicht. Ein DS-Lookup landet
             // hier — beim Trust Anchor wird er gar nicht erst gestellt.
@@ -207,6 +223,65 @@ impl Zone {
         self.signed_into(&mut response.authorities, &nsec, true);
     }
 
+    fn wildcard_a(&self, response: &mut Message, owner: &Name) {
+        let mut rrset = RecordSet::new(name(WILD_OWNER), RecordType::A, 0);
+        rrset.add_rdata(RData::A(A::new(192, 0, 2, 99)));
+        rrset.set_ttl(300);
+        response.answers.push(Record::from_rdata(
+            owner.clone(),
+            300,
+            RData::A(A::new(192, 0, 2, 99)),
+        ));
+        if self.damage == Damage::MissingSignature {
+            return;
+        }
+        let inception = time::OffsetDateTime::now_utc() - time::Duration::minutes(1);
+        let mut rrsig = RRSIG::from_rrset(&rrset, DNSClass::IN, inception, &self.signer)
+            .expect("RRSIG erzeugbar");
+        if self.damage == Damage::BrokenSignature {
+            rrsig = broken(&rrsig);
+        }
+        response.answers.push(Record::from_rdata(
+            owner.clone(),
+            300,
+            RData::DNSSEC(DNSSECRData::RRSIG(rrsig)),
+        ));
+        self.wildcard_proof(owner, &mut response.authorities);
+    }
+
+    fn wildcard_proof(&self, target: &Name, section: &mut Vec<Record>) {
+        let salt = Vec::new();
+        let hash = Nsec3HashAlgorithm::SHA1
+            .hash(&salt, target, 0)
+            .expect("Hash erzeugbar");
+        let hashed = hash.as_ref().to_vec();
+        let owner = name(&format!(
+            "{}.example.test.",
+            predecessor(&base32_of(&hashed))
+        ));
+        let nsec3 = NSEC3::try_new(
+            Nsec3HashAlgorithm::SHA1,
+            false,
+            0,
+            salt,
+            successor(&hashed),
+            Vec::<RecordType>::new(),
+        )
+        .expect("NSEC3 erzeugbar");
+        let mut rrset = RecordSet::new(owner, RecordType::NSEC3, 0);
+        rrset.add_rdata(RData::DNSSEC(DNSSECRData::NSEC3(nsec3)));
+        rrset.set_ttl(300);
+        self.signed_into(section, &rrset, true);
+    }
+
+    fn wild_alias(&self) -> Name {
+        name(WILD_ALIAS).to_lowercase()
+    }
+
+    fn wild_target(&self) -> Name {
+        name(WILD_TARGET).to_lowercase()
+    }
+
     fn alias(&self) -> Name {
         name(ALIAS).to_lowercase()
     }
@@ -230,6 +305,57 @@ fn broken(rrsig: &RRSIG) -> RRSIG {
         *first ^= 0xff;
     }
     RRSIG::from_sig(rrsig.input().clone(), bytes)
+}
+
+fn base32_of(hash: &[u8]) -> String {
+    NSEC3::try_new(
+        Nsec3HashAlgorithm::SHA1,
+        false,
+        0,
+        Vec::new(),
+        hash.to_vec(),
+        Vec::<RecordType>::new(),
+    )
+    .expect("NSEC3 erzeugbar")
+    .next_hashed_owner_name_base32()
+    .expect("base32-Label")
+    .to_string()
+}
+
+fn predecessor(label: &str) -> String {
+    const ALPHABET: &[u8] = b"0123456789abcdefghijklmnopqrstuv";
+    let mut digits: Vec<usize> = label
+        .bytes()
+        .map(|byte| {
+            ALPHABET
+                .iter()
+                .position(|candidate| *candidate == byte)
+                .expect("base32hex")
+        })
+        .collect();
+    for digit in digits.iter_mut().rev() {
+        if *digit > 0 {
+            *digit -= 1;
+            break;
+        }
+        *digit = ALPHABET.len() - 1;
+    }
+    digits
+        .into_iter()
+        .map(|digit| ALPHABET[digit] as char)
+        .collect()
+}
+
+fn successor(hash: &[u8]) -> Vec<u8> {
+    let mut next = hash.to_vec();
+    for byte in next.iter_mut().rev() {
+        let (value, carry) = byte.overflowing_add(1);
+        *byte = value;
+        if !carry {
+            break;
+        }
+    }
+    next
 }
 
 /// Ein `DnsHandle`, der die Zone bedient, statt über das Netz zu gehen.
@@ -431,6 +557,18 @@ async fn a_broken_cname_in_front_of_nodata_stays_bogus() {
 #[tokio::test]
 async fn a_broken_proof_behind_a_cname_stays_bogus() {
     let verdict = verdict_like_the_transport(Damage::BrokenProof, ALIAS, RecordType::AAAA).await;
+    assert_eq!(verdict, Verdict::Bogus);
+}
+
+#[tokio::test]
+async fn a_wildcard_answer_behind_a_cname_is_not_bogus() {
+    let verdict = verdict_like_the_transport(Damage::None, WILD_ALIAS, RecordType::A).await;
+    assert_eq!(verdict, Verdict::Secure);
+}
+
+#[tokio::test]
+async fn a_broken_wildcard_proof_behind_a_cname_stays_bogus() {
+    let verdict = verdict_like_the_transport(Damage::BrokenProof, WILD_ALIAS, RecordType::A).await;
     assert_eq!(verdict, Verdict::Bogus);
 }
 

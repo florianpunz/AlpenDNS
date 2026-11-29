@@ -242,7 +242,10 @@ pub async fn recheck_chain_end<H: hickory_net::DnsHandle>(
 
     let mut request = Message::query();
     request.metadata.recursion_desired = true;
-    request.add_query(hickory_proto::op::Query::query(end.clone(), record_type));
+    request.add_query(hickory_proto::op::Query::query(
+        end.name().clone(),
+        record_type,
+    ));
     if pad
         && let Err(error) =
             crate::privacy::pad_to_block(&mut request, crate::privacy::PADDING_BLOCK)
@@ -256,15 +259,14 @@ pub async fn recheck_chain_end<H: hickory_net::DnsHandle>(
     let mut stream = handle.send(hickory_proto::op::DnsRequest::new(request, options));
     let checked = match stream.next().await? {
         Ok(response) => response.into_message(),
-        Err(error) => from_error(&error)?.1,
+        Err(error) => match end {
+            ChainEnd::Negative(_) => from_error(&error)?.1,
+            ChainEnd::Wildcard(_) => return None,
+        },
     };
 
     if checked.metadata.response_code != recovered.metadata.response_code
-        || checked.answers.iter().any(|record| {
-            record.name == end
-                && (record.record_type() == record_type
-                    || record.record_type() == hickory_proto::rr::RecordType::CNAME)
-        })
+        || !agrees_with_first(&end, record_type, &checked)
     {
         return None;
     }
@@ -275,7 +277,80 @@ pub async fn recheck_chain_end<H: hickory_net::DnsHandle>(
     (!verdict.must_be_dropped()).then_some((verdict, combined))
 }
 
-fn chain_end(message: &Message) -> Option<hickory_proto::rr::Name> {
+enum ChainEnd {
+    Negative(hickory_proto::rr::Name),
+    Wildcard(hickory_proto::rr::Name),
+}
+
+impl ChainEnd {
+    fn name(&self) -> &hickory_proto::rr::Name {
+        match self {
+            Self::Negative(name) | Self::Wildcard(name) => name,
+        }
+    }
+}
+
+fn agrees_with_first(
+    end: &ChainEnd,
+    record_type: hickory_proto::rr::RecordType,
+    checked: &Message,
+) -> bool {
+    use hickory_proto::rr::RecordType;
+
+    if checked
+        .answers
+        .iter()
+        .any(|record| record.name == *end.name() && record.record_type() == RecordType::CNAME)
+    {
+        return false;
+    }
+    match end {
+        ChainEnd::Negative(_) => !checked
+            .answers
+            .iter()
+            .any(|record| record.name == *end.name() && record.record_type() == record_type),
+        ChainEnd::Wildcard(_) => wildcard_answer(checked, end.name(), record_type),
+    }
+}
+
+fn wildcard_answer(
+    message: &Message,
+    name: &hickory_proto::rr::Name,
+    record_type: hickory_proto::rr::RecordType,
+) -> bool {
+    let mut answered = false;
+    for record in &message.answers {
+        if record.name != *name || record.record_type() != record_type {
+            continue;
+        }
+        if record.proof != Proof::Secure {
+            return false;
+        }
+        answered = true;
+    }
+    answered && has_wildcard_rrsig(&message.answers, name, record_type)
+}
+
+fn has_wildcard_rrsig(
+    records: &[hickory_proto::rr::Record],
+    name: &hickory_proto::rr::Name,
+    record_type: hickory_proto::rr::RecordType,
+) -> bool {
+    use hickory_proto::dnssec::rdata::DNSSECRData;
+    use hickory_proto::rr::RData;
+
+    records.iter().any(|record| {
+        let RData::DNSSEC(DNSSECRData::RRSIG(rrsig)) = &record.data else {
+            return false;
+        };
+        record.name == *name
+            && record.proof == Proof::Secure
+            && rrsig.input().type_covered == record_type
+            && rrsig.input().num_labels < name.num_labels()
+    })
+}
+
+fn chain_end(message: &Message) -> Option<ChainEnd> {
     use hickory_proto::op::ResponseCode;
     use hickory_proto::rr::{RData, RecordType};
 
@@ -307,11 +382,18 @@ fn chain_end(message: &Message) -> Option<hickory_proto::rr::Name> {
         current = target.0.clone();
     }
 
+    if current == *query.name() {
+        return None;
+    }
     let answered = message
         .answers
         .iter()
         .any(|record| record.name == current && record.record_type() == query.query_type());
-    (current != *query.name() && !answered).then_some(current)
+    if answered {
+        return wildcard_answer(message, &current, query.query_type())
+            .then_some(ChainEnd::Wildcard(current));
+    }
+    Some(ChainEnd::Negative(current))
 }
 
 /// Ob die Antwort ein Ausfall des Upstreams ist statt eines Befunds über die
