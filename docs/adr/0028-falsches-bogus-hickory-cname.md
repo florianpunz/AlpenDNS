@@ -90,3 +90,10 @@ same shape as the reproduction above, but in `crates/alpendns/tests/dnssec.rs`
 against the pinned version. Until that test is green, this ADR describes the
 accepted state: the class is a known false-alarm source and is named as such in
 the observation report.
+
+**Extension of 2026-11-29.** The same mistake has a second shape: a CNAME in
+front of a *positive wildcard answer* (`debian.anexia.at` → `anexia.com`,
+`*.at.mirror.anexia.com`). `verify_nsec3` then compares the asked name's label
+count against the wildcard's and reports Bogus. `dnssec::recheck_chain_end`
+covers it since then, under the same conditions as the NODATA shape; the
+addendum of 2026-11-28 in ADR-0016 describes both.

@@ -233,14 +233,20 @@ Two causes, both in `hickory-net`, neither a broken zone:
    hickory checks the NSEC/NSEC3 proof against the name that was asked instead of
    the end of the chain, and for that name the proof cannot add up. Still open in
    0.26.4 and in hickory's `main` (related: hickory-dns#3592).
+3. **CNAME in front of a positive wildcard answer** (`debian.anexia.at`, a CNAME
+   into the signed `anexia.com`, served there by `*.at.mirror.anexia.com`): the
+   same mistake in `verify_nsec3`, which compares the label count of the asked
+   name against the wildcard's — "query labels (3) <= wildcard encloser labels
+   (4)" — and reports Bogus. The A record is signed and hickory stamps it Secure;
+   the verdict falls only at the NSEC3 check. Found on dns1 on 2026-11-29.
 
-For the second one `dnssec::recheck_chain_end` asks the question hickory should
+For the last two `dnssec::recheck_chain_end` asks the question hickory should
 have checked — `(end of chain, type)`, once, over the same validating handle, so
 the same upstream and no other provider sees the name. The answer is assembled
 from the chain of the first response and the proof of the second; both carry
 hickory's stamps, AlpenDNS does not judge a record it has not had recomputed. A
 broken chain link or a proof that is wrong for the target too stays Bogus
-(`tests/dnssec.rs`, four vectors with real signatures).
+(`tests/dnssec.rs`, six vectors with real signatures).
 
 The details that keep the detour narrow:
 
@@ -248,13 +254,17 @@ The details that keep the detour narrow:
   or NXDOMAIN, never for a CNAME question, and only if the answer section holds
   a chain from the asked name whose every link hickory stamped Secure or
   Insecure. A link stamped Bogus or Indeterminate ends it: the detour may replace
-  the proof at the end of the chain, never wave a link through.
+  the proof at the end of the chain, never wave a link through. At the end of the
+  chain a negative answer qualifies, and so does a positive one that is entirely
+  Secure and carries a wildcard RRSIG; a plain positive answer is not rechecked.
 * **The chain walk is bounded** by the number of records in the answer section.
   Each step consumes one CNAME, so a loop `a → b → a` ends instead of spinning.
-* **The recheck must agree with the first answer.** Same RCODE, and the target
-  must still not hold the asked type or a CNAME. Otherwise the chain was
-  incomplete or the first answer lied, and neither is the case this detour is
-  for — it stays Bogus.
+* **The recheck must agree with the first answer.** Same RCODE. A negative end
+  must still hold neither the asked type nor a CNAME; a wildcard end must answer
+  the type with records hickory stamped Secure and a wildcard RRSIG, and there
+  only an `Ok` from hickory counts — a second Bogus is not given a second chance.
+  Otherwise the chain was incomplete or the first answer lied, and neither is the
+  case this detour is for — it stays Bogus.
 * **Padding.** The direct transport pads the recheck like the original query;
   the ODoH transport does not, because `OdohTransport::send` pads every message
   itself.
@@ -264,13 +274,17 @@ The details that keep the detour narrow:
 The test zone in `tests/dnssec.rs` has the NSEC chain `example.test.` →
 `alias.example.test.` → `www.example.test.` → back; `alias` is a CNAME to `www`,
 which holds only an A record. An AAAA question for `alias` is exactly the shape
-hickory fails on.
+hickory fails on. A second pair is the 2026-11-29 shape: `*.deep.example.test.`
+with a real NSEC3 wildcard proof, and `wild.example.test.` as a CNAME to
+`probe.deep.example.test.`. `a_broken_wildcard_proof_behind_a_cname_stays_bogus`
+pins that the detour does not wave a broken wildcard proof through.
 
 This is the case the reversal condition below asks about, and the answer it
 gives holds: the validation was not the problem, the validator was. **Reversal
-condition of this addendum:** once hickory validates negative answers behind a
-CNAME itself, `recheck_chain_end` is dead weight and goes — the test
-`a_cname_to_a_name_without_the_type_is_not_bogus` then passes without it.
+condition of this addendum:** once hickory validates the proofs behind a CNAME
+against the chain end itself, `recheck_chain_end` is dead weight and goes — the
+tests `a_cname_to_a_name_without_the_type_is_not_bogus` and
+`a_wildcard_answer_behind_a_cname_is_not_bogus` then pass without it.
 
 ## Reversal condition
 
