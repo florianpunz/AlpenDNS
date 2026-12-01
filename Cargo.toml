@@ -82,7 +82,7 @@ psl = "2.1"
 # Ortszeit mit korrekter Sommerzeit für Zeitpläne. `time` kommt über hickorys
 # DNSSEC-Feature ohnehin in den Produktionsbaum; jiff bleibt die direkte
 # Abhängigkeit für Zeitpläne.
-jiff = "0.2"
+jiff = "1.0"
 # Regex-Regeln pro Policy. Die Engine ist endlich-automatenbasiert und kennt kein
 # Backtracking — katastrophale Laufzeiten sind damit ausgeschlossen, nicht nur
 # unwahrscheinlich.
@@ -118,7 +118,7 @@ odoh-rs = "1.0"
 # `x25519` steht hier, obwohl wir keine KEM aufrufen: hpke 0.14 übersetzt ohne
 # mindestens eine KEM nicht, und die kam bisher allein über odoh-rs herein. Eine
 # eigene Auflösung (die Fuzz-Crate hat ihre eigene Cargo.lock) brach daran.
-hpke = { version = "0.14", default-features = false, features = ["x25519"] }
+hpke = { version = "0.15", default-features = false, features = ["x25519"] }
 thiserror = "2.0"
 anyhow = "1.0"
 tracing = "0.1"
