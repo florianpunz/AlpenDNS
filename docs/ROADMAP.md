@@ -13,12 +13,9 @@ productively on your own network**. Everything after that makes it better, not
 usable in the first place. If motivation flags along the way: phase 4 is a good
 place to stop.
 
-Time estimates are rough guesses for evening work with agent support. They are
-orientation, not a promise.
-
 ---
 
-## Phase 0 — Scaffolding · ~1 evening
+## Phase 0 — Scaffolding
 
 **Goal:** A repository in which `cargo test` runs and CI is green.
 
@@ -35,7 +32,7 @@ and in CI.
 
 ---
 
-## Phase 1 — A server that answers · ~2–3 evenings
+## Phase 1 — A server that answers
 
 **Goal:** UDP and TCP on port 53, the query is passed on to *one* fixed configured
 upstream, the answer goes back. No cache, no filter, no policy.
@@ -71,7 +68,7 @@ from, and over the same socket.
 
 ---
 
-## Phase 2 — Cache · ~2 evenings
+## Phase 2 — Cache
 
 **Goal:** Repeated queries come from memory. The upstream no longer sees them.
 
@@ -111,7 +108,7 @@ are `sleep`-based and slow. Do not call `SystemTime::now()` directly in the cach
 
 ---
 
-## Phase 3 — Encrypted upstreams · ~2–3 evenings
+## Phase 3 — Encrypted upstreams
 
 **Goal:** No more cleartext DNS to the outside. Several upstreams with a selection
 strategy.
@@ -163,7 +160,7 @@ deactivate it automatically on failure, instead of letting queries fail.
 
 ---
 
-## Phase 4 — Blocklists · ~3–4 evenings · **this is where the server becomes usable**
+## Phase 4 — Blocklists · **this is where the server becomes usable**
 
 **Goal:** Import lists, match, block, keep them current. From here AlpenDNS
 replaces a Pi-hole on your own network.
@@ -209,7 +206,7 @@ be a practical test but a different piece of work.
 
 ---
 
-## Phase 5 — Clients and policies · ~3 evenings
+## Phase 5 — Clients and policies
 
 **Goal:** No longer one rule for everyone. Different devices, different rules,
 time windows.
@@ -260,7 +257,7 @@ policy only.
 
 ---
 
-## Phase 6 — Visibility: API, metrics, web UI · ~4–5 evenings
+## Phase 6 — Visibility: API, metrics, web UI
 
 **Goal:** You see what the server does without logging in.
 
@@ -356,7 +353,7 @@ every UI task.
 
 ---
 
-## Phase 7 — Privacy build-out · ~3 evenings
+## Phase 7 — Privacy build-out
 
 **Goal:** The mechanisms that distinguish AlpenDNS from "Pi-hole with DoH".
 Details on each point in [FEATURES.md](FEATURES.md).
@@ -516,7 +513,7 @@ otherwise `dnssec = true` with ODoH switched on would silently do nothing.
 
 ---
 
-## Phase 8 — Heuristics without a cloud · ~4–5 evenings
+## Phase 8 — Heuristics without a cloud
 
 **Goal:** Detection of patterns that no list knows. Everything local, everything
 explainable, everything by default only `flag`.
@@ -706,7 +703,7 @@ three periods above, the controlled tunneling test and the Debian run on dns2
 
 ---
 
-## Phase 9 — Operation and packaging · ~3 evenings
+## Phase 9 — Operation and packaging
 
 **Goal:** Installed and hardened on a fresh Debian VM in five minutes.
 
