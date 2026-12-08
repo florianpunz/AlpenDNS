@@ -1053,7 +1053,7 @@ async function start() {
   showApp();
 
   await Promise.allSettled([
-    api("/api/recent?limit=80").then(loadRecent),
+    api(`/api/recent?limit=${MAX_ROWS}`).then(loadRecent),
     refreshHistory(),
     refreshFlagged(),
     refreshLists(),

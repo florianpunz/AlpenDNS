@@ -439,6 +439,7 @@ pub struct QueryLog {
     /// Gepuffert, weil sonst jede beantwortete Anfrage einen `write`-Syscall
     /// kostet (Finding B3). Geflusht wird von [`run_flusher`].
     file: Option<Mutex<std::io::BufWriter<std::fs::File>>>,
+    path: std::path::PathBuf,
     /// Live-Strom für die UI. Wer nicht zuhört, kostet nichts.
     events: tokio::sync::broadcast::Sender<StreamEvent>,
     /// Bezugspunkt für das Sekundenfenster des Live-Stroms.
@@ -482,6 +483,7 @@ impl QueryLog {
             reportable: Mutex::new(HashMap::new()),
             ring: Mutex::new(Ring::new(config.ring_seconds)),
             file,
+            path: config.path.clone(),
             // Puffer für Zuhörer, die kurz nicht hinterherkommen. Wer weiter
             // zurückfällt, verliert Ereignisse — ein Live-Strom soll den Server
             // nicht bremsen.
@@ -768,6 +770,19 @@ impl QueryLog {
             .recent(Instant::now(), limit)
     }
 
+    pub fn recent_on_disk(&self, limit: usize) -> Option<Vec<serde_json::Value>> {
+        self.file.as_ref()?;
+        self.flush();
+        let tail = read_tail(&self.path, TAIL_BYTES).ok()?;
+        Some(
+            tail.lines()
+                .rev()
+                .filter_map(|line| serde_json::from_str(line).ok())
+                .take(limit)
+                .collect(),
+        )
+    }
+
     /// Nur die Anfragen, bei denen eine Heuristik angeschlagen hat.
     ///
     /// **Aus demselben Ringpuffer**, und das ist der Punkt: eine zweite Ablage
@@ -792,6 +807,25 @@ impl QueryLog {
             .take(limit)
             .collect()
     }
+}
+
+const TAIL_BYTES: u64 = 1024 * 1024;
+
+fn read_tail(path: &std::path::Path, max_bytes: u64) -> std::io::Result<String> {
+    use std::io::{Read as _, Seek as _};
+    let mut file = std::fs::File::open(path)?;
+    let start = file.metadata()?.len().saturating_sub(max_bytes);
+    file.seek(std::io::SeekFrom::Start(start))?;
+    let mut bytes = Vec::new();
+    file.take(max_bytes).read_to_end(&mut bytes)?;
+    let text = String::from_utf8_lossy(&bytes);
+    if start == 0 {
+        return Ok(text.into_owned());
+    }
+    Ok(text
+        .split_once('\n')
+        .map(|(_, rest)| rest.to_owned())
+        .unwrap_or_default())
 }
 
 /// Wie oft der Puffer des Query-Logs auf Platte geht.
@@ -858,6 +892,76 @@ mod tests {
             elapsed: Duration::from_millis(4),
             findings: Vec::new(),
         }
+    }
+
+    #[test]
+    fn the_table_reads_the_file_across_a_restart() {
+        let (first, path, dir) = disk_log("alpendns-logtail");
+        first.record(&event("vor-dem-neustart.example"));
+        first.flush();
+        drop(first);
+
+        let config = crate::config::LoggingConfig {
+            mode: Mode::Full,
+            path,
+            ..Default::default()
+        };
+        let second = QueryLog::new(&config).expect("QueryLog");
+        second.record(&event("danach.example"));
+
+        assert!(
+            second
+                .recent(10)
+                .iter()
+                .all(|e| e.name != "vor-dem-neustart.example")
+        );
+        let names: Vec<String> = second
+            .recent_on_disk(10)
+            .expect("Datei lesbar")
+            .iter()
+            .filter_map(|entry| entry["name"].as_str().map(str::to_owned))
+            .collect();
+        assert_eq!(names, ["danach.example", "vor-dem-neustart.example"]);
+
+        assert_eq!(second.recent_on_disk(1).expect("Datei lesbar").len(), 1);
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_file_is_not_read_outside_full() {
+        assert!(log().recent_on_disk(10).is_none());
+    }
+
+    #[test]
+    fn a_cut_or_broken_line_in_the_tail_is_skipped() {
+        let dir = std::env::temp_dir().join(format!("alpendns-logcut-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("Testverzeichnis");
+        let path = dir.join("queries.jsonl");
+        std::fs::write(
+            &path,
+            "{\"name\":\"a.example\"}\n{\"name\":\"b.example\"}\n",
+        )
+        .expect("schreiben");
+
+        let tail = read_tail(&path, 25).expect("lesen");
+        assert_eq!(tail, "{\"name\":\"b.example\"}\n");
+
+        std::fs::write(&path, "kaputt\n{\"name\":\"c.example\"}\n{\"na").expect("schreiben");
+        let config = crate::config::LoggingConfig {
+            mode: Mode::Full,
+            path: path.clone(),
+            ..Default::default()
+        };
+        let log = QueryLog::new(&config).expect("QueryLog");
+        let entries = log.recent_on_disk(10).expect("Datei lesbar");
+        assert_eq!(entries.len(), 1);
+        assert_eq!(
+            entries.first().and_then(|e| e["name"].as_str()),
+            Some("c.example")
+        );
+
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

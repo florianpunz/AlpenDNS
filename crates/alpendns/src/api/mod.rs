@@ -496,11 +496,12 @@ async fn explain(
         .map_err(|error| (StatusCode::BAD_REQUEST, Json(ApiError { error })))
 }
 
-async fn recent(
-    State(state): State<ApiState>,
-    Query(limit): Query<Limit>,
-) -> Json<Vec<LoggedQuery>> {
-    Json(state.log.recent(limit.get()))
+async fn recent(State(state): State<ApiState>, Query(limit): Query<Limit>) -> Response {
+    let limit = limit.get();
+    match state.log.recent_on_disk(limit) {
+        Some(entries) => Json(entries).into_response(),
+        None => Json(state.log.recent(limit)).into_response(),
+    }
 }
 
 async fn lists(State(state): State<ApiState>) -> Json<Vec<ListInfo>> {

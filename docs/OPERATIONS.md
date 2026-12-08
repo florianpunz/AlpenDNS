@@ -923,7 +923,10 @@ The rule is a conffile, so an upgrade will not overwrite an edited version. It
 works on a running service — `copytruncate` keeps the process writing into the
 same file, so no restart and no signal to the server are needed, at the price of
 a window of milliseconds in which a line can be lost. `alpendns check` prints a
-note when the mode is `full` and the rule is missing.
+note when the mode is `full` and the rule is missing. The web UI's query table
+fills from the same file: opened in `full`, it shows the newest 200 lines,
+including those from before a restart, but only since the last rotation, because
+the truncated file starts empty. In `ring` it shows only the RAM window.
 
 Also enter your own domains into the typosquat guard (bank, government agency,
 employer), otherwise it does nothing:

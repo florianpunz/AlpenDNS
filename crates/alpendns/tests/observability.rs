@@ -902,6 +902,34 @@ async fn the_full_mode_admits_that_it_writes_to_disk() {
 }
 
 #[tokio::test]
+async fn the_full_mode_fills_the_table_from_the_file() {
+    let (api, dir) = start_api(Mode::Full).await;
+    std::fs::write(
+        dir.0.join("q.jsonl"),
+        "{\"name\":\"vor-dem-start.example\",\"type\":\"A\"}\n",
+    )
+    .expect("schreiben");
+    api.source.log.record(&event("jetzt.example", false));
+
+    let body: serde_json::Value = api.get("/api/recent").await.json().await.expect("JSON");
+    assert_eq!(body[0]["name"], "jetzt.example", "{body}");
+    assert_eq!(body[1]["name"], "vor-dem-start.example", "{body}");
+}
+
+#[tokio::test]
+async fn the_ring_mode_does_not_read_the_file() {
+    let (api, dir) = start_api(Mode::Ring).await;
+    std::fs::write(
+        dir.0.join("q.jsonl"),
+        "{\"name\":\"fremd.example\",\"type\":\"A\"}\n",
+    )
+    .expect("schreiben");
+
+    let text = api.get("/api/recent").await.text().await.expect("Text");
+    assert!(!text.contains("fremd.example"), "{text}");
+}
+
+#[tokio::test]
 async fn the_history_is_made_of_counters_only() {
     let (api, _dir) = start_api(Mode::Ring).await;
     api.source.log.record(&event(SECRET, true));
