@@ -5,44 +5,44 @@ Origin: AlpenDNS
 Label: AlpenDNS
 Suite: stable
 Codename: stable
-Date: Sat, 28 Nov 2026 08:54:21 UTC
+Date: Tue, 08 Dec 2026 17:12:57 UTC
 Architectures: amd64 arm64
 Components: main
 Description: AlpenDNS APT repository
 MD5Sum:
- 67e80dfc94a466529785cabba3a452a5 818 main/binary-amd64/Packages
- ec7cac661123d2a9b6d2c9966d76ba4c 588 main/binary-amd64/Packages.gz
+ f369a44f3b5fc8939f8c9ce538eff0c6 818 main/binary-amd64/Packages
+ bd0e5834ab4b5200364e10879b727cd8 587 main/binary-amd64/Packages.gz
  d9e0257aaf6375b9596bd4e87c8b1853 122 main/binary-amd64/Release
- f6869ac8630f45eda873612669e8269c 818 main/binary-arm64/Packages
- 5b87b1b226914cfd2353c8e88bc46c13 587 main/binary-arm64/Packages.gz
+ 6bf4871199c71fded81f53d2922e3352 818 main/binary-arm64/Packages
+ d56e19c6b76366242ca890d18837f524 588 main/binary-arm64/Packages.gz
  513a079ef1280320b96abd094e302384 122 main/binary-arm64/Release
 SHA1:
- 8d6d7f4dedaf62ca3507d2b4eb2ea8591155670d 818 main/binary-amd64/Packages
- 6f6cb3558e077bb3748862404cca2cdab8038f12 588 main/binary-amd64/Packages.gz
+ 21f3e54a259f005f183c0bc2142b5e570421781f 818 main/binary-amd64/Packages
+ 4555c05eaab54e05c592e8d35fe6818432d74bd6 587 main/binary-amd64/Packages.gz
  bd53b95a178459ef6295c3b6ac431100883c8de0 122 main/binary-amd64/Release
- 25a6875310c7d6ae7a61902d0c957529d2f6b3b8 818 main/binary-arm64/Packages
- edadf9c1413b2704f0390b9a9c0039084b16b6d9 587 main/binary-arm64/Packages.gz
+ 053bb576305e1922f0a28871b692c63e8ada02e8 818 main/binary-arm64/Packages
+ 0f3cc9e90aeb00809149d1f7771bb20237f9b55c 588 main/binary-arm64/Packages.gz
  bf28fb2d2983651f6ab592d8467bc9d7d012ff3d 122 main/binary-arm64/Release
 SHA256:
- eb424dcd5f95fde78aaf3e943a4add90138b8593109928dacfd894732f36a5d0 818 main/binary-amd64/Packages
- e4168cb9cc238aa2033152e2b8f3d39b5fe9dc6ba1904e6eab07d4576f4a9023 588 main/binary-amd64/Packages.gz
+ 242db6e0c0ae5ce511c76508cfbf4b531da9a74f4f14c75c25187f5ef10e913a 818 main/binary-amd64/Packages
+ 8f1f08939c914baf033160f59d69126babe2a7fd783c8584ce11c63a463a081a 587 main/binary-amd64/Packages.gz
  a1bd51cf9121e9be4e6d7370560af100599abf0d0f145274139b18ed84e2fa2e 122 main/binary-amd64/Release
- bdbeb4e4e27260896c9cdca4018fd227366da367910c6f4cb4c25aba5ddc44f0 818 main/binary-arm64/Packages
- 8e9df2dd9936cbb268e83fe7e85d550dec1de2319c348dd03d8ee73d563e99c9 587 main/binary-arm64/Packages.gz
+ c9186ee2996dacccbb2bf74f073287f1ca13394764b69d6c6e1ea90c5421e084 818 main/binary-arm64/Packages
+ 3cf6c9d7b82852083d1fa70f79ade9a47708f610cdde154dc254b32c43d7c6e2 588 main/binary-arm64/Packages.gz
  ed929685a8005419dc75f7e383214fb38939fa3143003cedaf0100c304ae0f06 122 main/binary-arm64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEEWfz8KtbAJbB1WOFZFyx7L7sgHygFAmsKlr4ACgkQFyx7L7sg
-HyjXQg/+JzgoGD7Im88KMyg+XrgdgnPPaDRKuxjpjFvObip2RJweQ3lyHR5Mxfq5
-tHufQK0N18wWs95POBM8ta5ZjSJfyhWxQcKQfKRO4s2VUJJ4vmgCu2xiR8PKT/8n
-ldCViGKtjyKNaeBDAQYyqjyx6QyNo6RCZsigHdU3blRTJLQexah4MsNzYOmTOvcq
-YoVw0TpzZwjZ1rX1UL9p8pKl9RvHxO8ANHgvVicz6hkXpO6VX3i8oVU/+3Soc0or
-nSSqDoQTlXknY34N599dOQoXDOnp7S2X+07gw9N50+xztr7V2m6QJnT8AggCEt8q
-DCvq8gAB4UcDVKDX3rywmt3FilDGChycG6xYMrgK35PsFxPwGJrsBvGydBPSDYGu
-Fl6XWHeXxKNzHjh1hPjOgol7LZMD+Fl3FpcKUuZc4Ba3xwuTRBaNS7WqcItT6jkq
-m0wWhIuurftThiiuxO3YaRPbaHWW/4jyyQqKv0PysMK4CMElvtZbcwx4sexDeie+
-BSPQX+0ydh8+fXozzmOg9KmO8ebSSgi1fctRMSawV8Gqy646RcKrHsPZ7GFBkcN2
-TlIfnRd6/TAp7UZhmnwZgfHDBpMTINhYGWzG4Xf1e5aTuPS57tEfNsFJSQaunMVo
-dmgBqWkuYw9Q4kFkDAr70DnEEPqfdRJ8c3IY38mt1xQywatiNVY=
-=DYR7
+iQIzBAEBCgAdFiEEWfz8KtbAJbB1WOFZFyx7L7sgHygFAmsYOpkACgkQFyx7L7sg
+HyhYyA//ZQxBcNysDJvO0n9/Gi3P3pvdNjNz7FboO6YvPhMjOmZtM2yuR8TSAYsg
+MB1YSbdejAaJFkBklzpDG7ounwkjJM29TjiyST/75KOoQSgJeHOo83RUU1StERoN
+qqj0eKLcaQ/iXbLlqI2ULnolDmZSComZEesB53j84IZT6fc1PM2g6QcYIgvpSMpm
+BMKJoUs4f4HCUuxRptPafoobKHkldG2mIxVK/bBXuiWsGqfvnD8exo8GMYsyxWiE
+pI4rOh5/wSlOn7WcojZyELOQwjQhBBJmPigE8H1dsNpfc1F5TnISJRZwAj8XeZVR
+Bs7tbF+kOeXXfRhrq6KUFxF+Lf/meAfIiJduC8VgwFUORkpDf/Ld+yTwP3+HrE3I
+UHhuG8/29+AyZboVi24XzhgTBkzkg6qsNtcS6Xkl5/yCNyp2DrTuRly+rOetcBMi
+yIkBSvhYHzjQI9RYovnjc6rrm9rixgsMgLzgeAoZ13FhMysRBfHzWfD1shhzHdOp
+Tbh37KZZxHbozeg9baeim1H4GtYrqkl6CsfGW3bxg6ANERsX/+fJDq2K0l9N33jJ
+64VMVhLOuEse+ndCqwhuoRRAmvMbDdOCI+DrBf6qj2Ej/pdYY2FrvuE+LdowS0w9
+f0cStw+m0Vnv734Sj1Na3a5R8Vm7cKIYw8HnmSlm8xdsTrLgUEQ=
+=sHAw
 -----END PGP SIGNATURE-----

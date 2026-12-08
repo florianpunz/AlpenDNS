@@ -1,5 +1,5 @@
 Package: alpendns
-Version: 9.2.0-1
+Version: 9.3.0-1
 Architecture: arm64
 Homepage: https://florianpunz.github.io/alpendns/
 Maintainer: Florian Punz <florian.punz04@gmail.com>
@@ -7,11 +7,11 @@ Installed-Size: 10933
 Depends: adduser, libc6 (>= 2.34), systemd
 Priority: optional
 Section: net
-Filename: pool/main/a/alpendns/alpendns_9.2.0-1_arm64.deb
-Size: 3250348
-SHA256: 28ac71dfa8fcce0ee33728fb368a84d96282b2a2ccc09dcdd8647b77e5c1e754
-SHA1: 9cd91d9778b31634931915df97902cc04684987b
-MD5sum: 88d5918cea96056f920355c158fef090
+Filename: pool/main/a/alpendns/alpendns_9.3.0-1_arm64.deb
+Size: 3253704
+SHA256: 8662595b60419309ce2fb2dcf2ea1d0c3bb86cacde22f95fa109b9e3da03bdc3
+SHA1: c6a134b0726746d04e0bbf760fea4d56a9ad64b6
+MD5sum: bc3c78dc4f686104e636b3068d73b462
 Description: Privacy-focused DNS server
  AlpenDNS ist ein forwarding DNS-Resolver für das eigene Netz. Er filtert gegen
  Blocklisten und Policies und leitet ausschließlich verschlüsselt weiter
