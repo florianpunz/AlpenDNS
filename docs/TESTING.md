@@ -47,8 +47,8 @@ is found is checked in under `crates/alpendns/fuzz/known-crashes/` with a note,
 not in the corpus; the libFuzzer corpus is generated locally and not committed,
 so a fresh checkout starts empty.
 
-In CI each target runs briefly (120 s) on that generated corpus. Long runs are
-done locally.
+In CI each target runs briefly (120 s) on that generated corpus, all four at
+the same time after one shared build. Long runs are done locally.
 
 `crates/alpendns/fuzz/` is a workspace of its own and carries its own
 `Cargo.lock`. A dependency bump that is green at the root does not prove the
