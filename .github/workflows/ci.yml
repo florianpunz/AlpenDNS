@@ -155,9 +155,27 @@ jobs:
         working-directory: crates/alpendns
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@nightly
+      - id: toolchain
+        uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/alpendns/fuzz -> target
+          key: ${{ steps.toolchain.outputs.cachekey }}
       - run: cargo install cargo-fuzz --locked
-      - run: cargo +nightly fuzz run -O parse_request -- -max_total_time=120
-      - run: cargo +nightly fuzz run -O parse_blocklist -- -max_total_time=120
-      - run: cargo +nightly fuzz run -O parse_config -- -max_total_time=120
-      - run: cargo +nightly fuzz run -O parse_upstream_addr -- -max_total_time=120
+      - run: cargo +nightly fuzz build -O
+      - name: Fuzz all targets in parallel
+        run: |
+          set -uo pipefail
+          targets="parse_request parse_blocklist parse_config parse_upstream_addr"
+          for t in $targets; do
+            cargo +nightly fuzz run -O "$t" -- -max_total_time=120 > "$RUNNER_TEMP/$t.log" 2>&1 &
+            echo "$t $!" >> "$RUNNER_TEMP/pids"
+          done
+          failed=0
+          while read -r t pid; do
+            if wait "$pid"; then status=ok; else status=FAILED; failed=1; fi
+            echo "::group::$t ($status)"
+            cat "$RUNNER_TEMP/$t.log"
+            echo "::endgroup::"
+          done < "$RUNNER_TEMP/pids"
+          exit "$failed"
