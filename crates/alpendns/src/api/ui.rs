@@ -848,10 +848,19 @@ mod tests {
     }
 
     #[test]
-    fn the_wordmark_colours_are_swapped() {
-        assert!(rule(".wordmark").contains("font-weight: 650;"));
-        assert!(rule(".wordmark b").contains("color: var(--text);"));
-        assert!(rule(".wordmark span").contains("color: var(--accent);"));
+    fn the_wordmark_reads_alpen_plain_and_dns_bold() {
+        assert!(rule(".wordmark").contains("font-weight: 500;"));
+        let dns = rule(".wordmark b");
+        assert!(dns.contains("color: var(--accent);"));
+        assert!(dns.contains("font-weight: 650;"));
+        assert!(!STYLE.contains(".wordmark span"));
+        assert_eq!(
+            INDEX
+                .matches("<span class=\"wordmark\">Alpen<b>DNS</b></span>")
+                .count(),
+            2,
+            "die Wortmarke fehlt im Anmeldeformular oder in der Kopfzeile"
+        );
     }
 
     #[test]

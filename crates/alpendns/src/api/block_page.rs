@@ -420,6 +420,10 @@ mod tests {
                 && !TEMPLATE.contains("ridge-front"),
             "die Blockseite trägt noch das alte Logo"
         );
+        assert!(
+            TEMPLATE.contains("<span class=\"wordmark\">Alpen<b>DNS</b></span>"),
+            "die Blockseite trägt nicht die neue Wortmarke"
+        );
         let response = reqwest::Client::new()
             .get(format!("http://127.0.0.1:{}/favicon.ico", addr.port()))
             .send()

@@ -252,15 +252,12 @@ svg {
 }
 
 .wordmark {
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .wordmark b {
-  color: var(--text);
-}
-
-.wordmark span {
   color: var(--accent);
+  font-weight: 650;
 }
 
 .command-trigger {
