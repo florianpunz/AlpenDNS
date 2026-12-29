@@ -415,6 +415,11 @@ mod tests {
             TEMPLATE.contains("<link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\">"),
             "die Blockseite verweist nicht auf das Favicon"
         );
+        assert!(
+            TEMPLATE.contains("<span class=\"logo\" role=\"img\" aria-label=\"Alpen\"></span>")
+                && !TEMPLATE.contains("ridge-front"),
+            "die Blockseite trägt noch das alte Logo"
+        );
         let response = reqwest::Client::new()
             .get(format!("http://127.0.0.1:{}/favicon.ico", addr.port()))
             .send()

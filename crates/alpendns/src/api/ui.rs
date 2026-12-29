@@ -828,9 +828,29 @@ mod tests {
     }
 
     #[test]
-    fn the_logo_is_inline_and_needs_no_file() {
-        assert!(INDEX.contains("<svg"), "kein eingebettetes Logo");
-        assert!(!INDEX.contains("<img"), "die Seite lädt eine Bilddatei");
+    fn the_logo_is_the_shipped_icon() {
+        let logo = rule(".logo");
+        assert!(
+            logo.contains("background: url(data:image/png;base64,"),
+            "das Logo ist kein eingebettetes Bild"
+        );
+        assert!(
+            !INDEX.contains("ridge-front") && !STYLE.contains("ridge-front"),
+            "das alte SVG-Logo steht noch"
+        );
+        assert_eq!(
+            INDEX
+                .matches("<span class=\"logo\" role=\"img\" aria-label=\"Alpen\"></span>")
+                .count(),
+            2,
+            "das Logo fehlt im Anmeldeformular oder in der Kopfzeile"
+        );
+    }
+
+    #[test]
+    fn the_wordmark_colours_are_swapped() {
+        assert!(rule(".wordmark b").contains("color: var(--text);"));
+        assert!(rule(".wordmark span").contains("color: var(--accent);"));
     }
 
     #[test]
