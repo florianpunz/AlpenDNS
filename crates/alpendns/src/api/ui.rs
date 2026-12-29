@@ -849,6 +849,7 @@ mod tests {
 
     #[test]
     fn the_wordmark_colours_are_swapped() {
+        assert!(rule(".wordmark").contains("font-weight: 650;"));
         assert!(rule(".wordmark b").contains("color: var(--text);"));
         assert!(rule(".wordmark span").contains("color: var(--accent);"));
     }
