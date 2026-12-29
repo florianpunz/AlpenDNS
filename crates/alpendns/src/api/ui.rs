@@ -16,6 +16,7 @@ const INDEX: &str = include_str!("../../../../web/index.html");
 pub(super) const STYLE: &str = include_str!("../../../../web/app.css");
 const SCRIPT: &str = include_str!("../../../../web/app.js");
 const SPARK: &str = include_str!("../../../../web/spark.js");
+pub(super) const FAVICON: &[u8] = include_bytes!("../../../../web/favicon.ico");
 /// Der Theme-Block, der vor dem ersten Zeichnen laufen muss. Eigene Datei statt
 /// eines Inline-Blocks, damit die CSP kein `'unsafe-inline'` und keinen
 /// Hash-Nachlauf braucht.
@@ -28,6 +29,7 @@ pub fn router() -> Router<super::ApiState> {
         .route("/app.js", get(script))
         .route("/theme.js", get(theme))
         .route("/spark.js", get(spark))
+        .route("/favicon.ico", get(favicon))
 }
 
 fn serve(content_type: &'static str, body: &'static str) -> Response {
@@ -61,6 +63,17 @@ async fn theme() -> Response {
 
 async fn spark() -> Response {
     serve("text/javascript; charset=utf-8", SPARK)
+}
+
+pub(super) async fn favicon() -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, "image/x-icon"),
+            (header::CACHE_CONTROL, "no-cache"),
+        ],
+        FAVICON,
+    )
+        .into_response()
 }
 
 #[cfg(test)]
@@ -818,6 +831,19 @@ mod tests {
     fn the_logo_is_inline_and_needs_no_file() {
         assert!(INDEX.contains("<svg"), "kein eingebettetes Logo");
         assert!(!INDEX.contains("<img"), "die Seite lädt eine Bilddatei");
+    }
+
+    #[test]
+    fn the_favicon_is_linked_and_shipped() {
+        assert!(
+            INDEX.contains("<link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\">"),
+            "der Favicon-Verweis fehlt"
+        );
+        assert!(
+            FAVICON.starts_with(&[0, 0, 1, 0]),
+            "web/favicon.ico ist keine ICO-Datei"
+        );
+        assert!(FAVICON.len() > 1000, "web/favicon.ico ist leer");
     }
 
     #[test]

@@ -46,6 +46,7 @@ struct BlockPageState {
 pub fn router(source: Arc<dyn BlockPageSource>) -> Router {
     Router::new()
         .route("/app.css", get(stylesheet))
+        .route("/favicon.ico", get(super::ui::favicon))
         .fallback(page)
         .with_state(BlockPageState { source })
 }
@@ -397,6 +398,41 @@ mod tests {
         assert!(body.contains("doubleclick.net"), "{body}");
         assert!(body.contains("ads-list"), "{body}");
         assert!(body.contains("class=\"verdict is-blocked\""), "{body}");
+    }
+
+    #[tokio::test]
+    async fn block_page_serves_the_favicon_instead_of_the_page() {
+        let loaded = lists(&[]);
+        let engine = engine(
+            Vec::new(),
+            vec![policy("default", &[], &[])],
+            &loaded,
+            Detectors::new(),
+        );
+        let addr = serve(Arc::new(EngineSource(engine))).await;
+
+        assert!(
+            TEMPLATE.contains("<link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\">"),
+            "die Blockseite verweist nicht auf das Favicon"
+        );
+        let response = reqwest::Client::new()
+            .get(format!("http://127.0.0.1:{}/favicon.ico", addr.port()))
+            .send()
+            .await
+            .expect("request");
+        assert_eq!(response.status(), 200);
+        assert_eq!(
+            response
+                .headers()
+                .get(header::CONTENT_TYPE)
+                .and_then(|value| value.to_str().ok()),
+            Some("image/x-icon")
+        );
+        let bytes = response.bytes().await.expect("body");
+        assert!(
+            bytes.starts_with(&[0, 0, 1, 0]),
+            "unter /favicon.ico kommt keine ICO-Datei"
+        );
     }
 
     #[tokio::test]

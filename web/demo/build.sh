@@ -4,8 +4,8 @@
 # Webserver gelegt werden kann — kein Rust-Prozess, kein Port, kein Token, kein
 # TLS.
 #
-# Das Verfahren ist bewusst klein: die fünf Dateien, die der Server ausliefert
-# (web/index.html, web/app.css, web/theme.js, web/spark.js, web/app.js), werden in eine Datei
+# Das Verfahren ist bewusst klein: die sechs Dateien, die der Server ausliefert
+# (web/index.html, web/app.css, web/theme.js, web/spark.js, web/favicon.ico, web/app.js), werden in eine Datei
 # gesetzt, dazu die Demo-Schicht aus web/demo/demo.js. Die Demo *ist* damit die
 # echte Oberfläche — sie kann nicht anders aussehen als das Original, weil sie
 # das Original enthält. Eigen ist ihr nur die Datenquelle.
@@ -31,6 +31,7 @@ css="$root/web/app.css"
 theme="$root/web/theme.js"
 js="$root/web/app.js"
 spark="$root/web/spark.js"
+favicon="$root/web/favicon.ico"
 demo="$here/demo.js"
 out="$root/web/dist/alpendns-demo.html"
 
@@ -39,7 +40,7 @@ fail() {
   exit 1
 }
 
-for file in "$src" "$css" "$theme" "$spark" "$js" "$demo"; do
+for file in "$src" "$css" "$theme" "$spark" "$favicon" "$js" "$demo"; do
   [ -f "$file" ] || fail "fehlt: $file"
 done
 
@@ -60,6 +61,7 @@ trap 'rm -f -- "$tmp"' EXIT INT TERM
 count_css=0
 count_theme=0
 count_spark=0
+count_favicon=0
 count_js=0
 
 {
@@ -85,6 +87,12 @@ count_js=0
         cat -- "$spark"
         printf '</script>\n'
         ;;
+      *'href="/favicon.ico"'*)
+        count_favicon=$((count_favicon + 1))
+        printf '<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,'
+        base64 < "$favicon" | tr -d '\n'
+        printf '">\n'
+        ;;
       *'src="/app.js"'*)
         count_js=$((count_js + 1))
         # Erst die Demo-Schicht, dann die Oberfläche: demo.js ersetzt fetch und
@@ -108,6 +116,7 @@ count_js=0
 [ "$count_css" -eq 1 ] || fail "href=\"/app.css\" $count_css× gefunden, genau 1× erwartet"
 [ "$count_theme" -eq 1 ] || fail "src=\"/theme.js\" $count_theme× gefunden, genau 1× erwartet"
 [ "$count_spark" -eq 1 ] || fail "src=\"/spark.js\" $count_spark× gefunden, genau 1× erwartet"
+[ "$count_favicon" -eq 1 ] || fail "href=\"/favicon.ico\" $count_favicon× gefunden, genau 1× erwartet"
 [ "$count_js" -eq 1 ] || fail "src=\"/app.js\" $count_js× gefunden, genau 1× erwartet"
 
 # Das Setzen ist ein reines Nebeneinanderstellen. Enthielte eine der Dateien die
@@ -132,7 +141,8 @@ check_inline "$demo" '</script'
 # neuer Anker — dann gehört er oben mitbehandelt — oder eine fremde Ressource,
 # und die darf es nicht geben (B.6).
 
-if external=$(grep -nE 'src="|href="|https?://' "$tmp"); then
+if external=$(grep -nE 'src="|href="|https?://' "$tmp" \
+  | grep -vF 'href="data:image/x-icon;base64,'); then
   printf '%s\n' "$external" >&2
   fail "das Erzeugnis verweist nach außen (siehe oben)"
 fi
@@ -181,7 +191,7 @@ mv -- "$tmp" "$out"
 
 printf 'web/dist/alpendns-demo.html  %s Bytes\n\n' "$bytes"
 printf 'Aus welchen Ständen sie gebaut ist:\n'
-for file in "$src" "$css" "$theme" "$spark" "$js" "$demo"; do
+for file in "$src" "$css" "$theme" "$spark" "$favicon" "$js" "$demo"; do
   printf '  %s  %s\n' "$(sha256sum -- "$file" | cut -d' ' -f1)" "${file#"$root/"}"
 done
 printf '\nBediente Endpunkte: %s\n' "$(printf '%s' "$served" | tr '\n' ' ')"
