@@ -2,28 +2,28 @@ Origin: AlpenDNS
 Label: AlpenDNS
 Suite: stable
 Codename: stable
-Date: Wed, 16 Dec 2026 22:39:39 UTC
+Date: Tue, 29 Dec 2026 20:02:22 UTC
 Architectures: amd64 arm64
 Components: main
 Description: AlpenDNS APT repository
 MD5Sum:
- edcc65e2e945350a74025e25e96f1248 818 main/binary-amd64/Packages
- 257c803ef4cd545c30647570797cb428 586 main/binary-amd64/Packages.gz
+ 048a5d9326f13f6e718bcd3b4ec504a8 818 main/binary-amd64/Packages
+ 03bd2d875aa02fbfa907e9d8c5a227ad 589 main/binary-amd64/Packages.gz
  d9e0257aaf6375b9596bd4e87c8b1853 122 main/binary-amd64/Release
- 8abde3f69b95bccf16ac01cfabaab5a1 818 main/binary-arm64/Packages
- 695bdb582c61e15ab61905dfa44d8f64 590 main/binary-arm64/Packages.gz
+ 2a4209967ec6b67895e23bbc1ec63f0c 818 main/binary-arm64/Packages
+ 8c711ad4699645ff783b11133f9d8c01 589 main/binary-arm64/Packages.gz
  513a079ef1280320b96abd094e302384 122 main/binary-arm64/Release
 SHA1:
- 5c7aef2b3438cc8ba065de0f93d020d788c42177 818 main/binary-amd64/Packages
- 68d94d09923f2774862e5dae27fddd76d86c724d 586 main/binary-amd64/Packages.gz
+ 83e2764d5532a1737773238724a597211680c47d 818 main/binary-amd64/Packages
+ 8101bb8cb188b51c1316251822f5c33e85389aa7 589 main/binary-amd64/Packages.gz
  bd53b95a178459ef6295c3b6ac431100883c8de0 122 main/binary-amd64/Release
- 4daf8c15150fe278561da3ec196c34b9588e19a0 818 main/binary-arm64/Packages
- c5b1a346ee72cfa9b98f275c6717943e2a0ad2b2 590 main/binary-arm64/Packages.gz
+ 307a1703b51b6e7b6e0e8d13b8d2b27dd1da375a 818 main/binary-arm64/Packages
+ c30b05e414df2f8a53a2b9a94b6fb317ee39ce67 589 main/binary-arm64/Packages.gz
  bf28fb2d2983651f6ab592d8467bc9d7d012ff3d 122 main/binary-arm64/Release
 SHA256:
- e1e805ccd879a0976a0cdac488926434df7b2da2ea7d0ef2a58634d865c51a74 818 main/binary-amd64/Packages
- 0d44da227a1be0b15dc4822eed2a60b48b33163853c6a05966c556afadade57f 586 main/binary-amd64/Packages.gz
+ 1d5bafdebbfba70050ecce0a2e9c8db03b341e0ced24803dfd138effdc33aa22 818 main/binary-amd64/Packages
+ 4589ec67633e82aa352239982e38263e3569f572bf3465d0ae462a63610047cc 589 main/binary-amd64/Packages.gz
  a1bd51cf9121e9be4e6d7370560af100599abf0d0f145274139b18ed84e2fa2e 122 main/binary-amd64/Release
- 41646038b5a206cab9eed1aa9320875095b9b5a29f2ad890475be16651908165 818 main/binary-arm64/Packages
- 27c5c7c2409043ca3cd51da66c0aaef2bbd630d751e51b2cefb12a9ae7c7dbbe 590 main/binary-arm64/Packages.gz
+ 5f4dc19ec553abc54cc48d4d8c62f1edafef70c2bb23622002dd37a1dad3e600 818 main/binary-arm64/Packages
+ bc2b8931b232ded69805de625989410708fdc37b55b02653c95f5c75c60d9cd9 589 main/binary-arm64/Packages.gz
  ed929685a8005419dc75f7e383214fb38939fa3143003cedaf0100c304ae0f06 122 main/binary-arm64/Release
