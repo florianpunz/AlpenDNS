@@ -37,7 +37,7 @@ impl<C: Clock> Clock for Arc<C> {
 /// hier geht es um Kalenderzeit für Zeitpläne, die sehr wohl springt — bei
 /// Sommerzeitwechseln und wenn jemand die Systemuhr stellt.
 pub trait WallClock: Send + Sync + 'static {
-    fn now(&self) -> jiff::Zoned;
+    fn now(&self) -> jiff::ZonedDateTime;
 }
 
 /// Die Ortszeit des Systems.
@@ -45,28 +45,28 @@ pub trait WallClock: Send + Sync + 'static {
 pub struct SystemWallClock;
 
 impl WallClock for SystemWallClock {
-    fn now(&self) -> jiff::Zoned {
-        jiff::Zoned::now()
+    fn now(&self) -> jiff::ZonedDateTime {
+        jiff::ZonedDateTime::now()
     }
 }
 
 impl<C: WallClock> WallClock for Arc<C> {
-    fn now(&self) -> jiff::Zoned {
+    fn now(&self) -> jiff::ZonedDateTime {
         (**self).now()
     }
 }
 
 /// Kalenderuhr für Tests: steht auf einem gesetzten Zeitpunkt.
 #[derive(Debug)]
-pub struct FixedWallClock(std::sync::Mutex<jiff::Zoned>);
+pub struct FixedWallClock(std::sync::Mutex<jiff::ZonedDateTime>);
 
 impl FixedWallClock {
-    pub fn new(at: jiff::Zoned) -> Self {
+    pub fn new(at: jiff::ZonedDateTime) -> Self {
         Self(std::sync::Mutex::new(at))
     }
 
     /// Stellt die Uhr auf einen anderen Zeitpunkt.
-    pub fn set(&self, at: jiff::Zoned) {
+    pub fn set(&self, at: jiff::ZonedDateTime) {
         *self
             .0
             .lock()
@@ -75,7 +75,7 @@ impl FixedWallClock {
 }
 
 impl WallClock for FixedWallClock {
-    fn now(&self) -> jiff::Zoned {
+    fn now(&self) -> jiff::ZonedDateTime {
         self.0
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)

@@ -46,6 +46,7 @@ impl TestPki {
             .expect("Schlüssel im DER-Format");
         let key_for_quic = key.clone_key();
 
+        #[allow(deprecated)]
         let provider = Arc::new(rustls::crypto::ring::default_provider());
 
         let mut server = ServerConfig::builder_with_provider(Arc::clone(&provider))

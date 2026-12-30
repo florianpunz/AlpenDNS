@@ -152,6 +152,7 @@ pub enum LoadError {
 /// Aufrufen ist unschädlich.
 pub fn install_crypto_provider() {
     // Ein Fehler heißt nur: es war schon eines installiert.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
 }
 

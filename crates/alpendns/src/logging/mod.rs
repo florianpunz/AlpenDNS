@@ -570,7 +570,7 @@ impl QueryLog {
         }
 
         let entry = LoggedQuery {
-            at: jiff::Zoned::now()
+            at: jiff::ZonedDateTime::now()
                 .strftime("%Y-%m-%dT%H:%M:%S%:z")
                 .to_string(),
             name: event.name.clone(),
@@ -635,7 +635,7 @@ impl QueryLog {
         let detailed = self.mode.keeps_names();
         // Fehlt nur, wenn niemand mehr zuhört.
         let _ = self.events.send(StreamEvent {
-            at: jiff::Zoned::now().strftime("%H:%M:%S").to_string(),
+            at: jiff::ZonedDateTime::now().strftime("%H:%M:%S").to_string(),
             blocked: event.blocked,
             query_type: event.query_type.clone(),
             source: event.source,

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use jiff::civil::{Time, Weekday};
 
 use crate::trace::ScheduleEffect;
@@ -29,7 +29,7 @@ impl Schedule {
     /// 21 Uhr bis Dienstag 7 Uhr aktiv — und Dienstagabend nicht, wenn Dienstag
     /// nicht in der Liste steht. Das ist die Lesart, die jemand meint, der
     /// "Montagabend" sagt.
-    pub fn is_active(&self, now: &Zoned) -> bool {
+    pub fn is_active(&self, now: &ZonedDateTime) -> bool {
         let today = now.weekday();
         let time = now.time();
 
@@ -46,7 +46,7 @@ impl Schedule {
 }
 
 /// Prüft alle Zeitpläne einer Policy und liefert den ersten aktiven.
-pub fn first_active<'a>(schedules: &'a [Schedule], now: &Zoned) -> Option<&'a Schedule> {
+pub fn first_active<'a>(schedules: &'a [Schedule], now: &ZonedDateTime) -> Option<&'a Schedule> {
     schedules.iter().find(|schedule| schedule.is_active(now))
 }
 
@@ -54,7 +54,7 @@ pub fn first_active<'a>(schedules: &'a [Schedule], now: &Zoned) -> Option<&'a Sc
 mod tests {
     use super::*;
 
-    fn at(text: &str) -> Zoned {
+    fn at(text: &str) -> ZonedDateTime {
         // Feste Zone, damit der Test unabhängig von der Maschine ist.
         format!("{text}[Europe/Vienna]")
             .parse()
