@@ -113,12 +113,7 @@ reqwest = { version = "0.13", default-features = false, features = [
 # der ein Fehler den ganzen Schutz still aufhebt (ADR-0017). Baut keine eigenen
 # Verbindungen auf — das HTTP darüber machen wir mit reqwest.
 odoh-rs = "1.0"
-# Nur wegen der RNG-Traits: odoh-rs führt `hpke::rand_core::RngCore` in seiner
-# Signatur, und ohne diese Zeile lässt sich unser Zufall nicht übergeben.
-# `x25519` steht hier, obwohl wir keine KEM aufrufen: hpke 0.14 übersetzt ohne
-# mindestens eine KEM nicht, und die kam bisher allein über odoh-rs herein. Eine
-# eigene Auflösung (die Fuzz-Crate hat ihre eigene Cargo.lock) brach daran.
-hpke = { version = "0.14", default-features = false, features = ["x25519"] }
+rand_core = "0.10"
 thiserror = "2.0"
 anyhow = "1.0"
 tracing = "0.1"

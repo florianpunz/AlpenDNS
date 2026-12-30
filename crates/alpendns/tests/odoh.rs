@@ -260,12 +260,12 @@ async fn forward(target: SocketAddr, body: &[u8]) -> Option<Vec<u8>> {
 // Zufall für den Fake
 // ---------------------------------------------------------------------------
 
-/// `ObliviousDoHKeyPair::new` verlangt einen RNG aus `hpke::rand_core`.
+/// `ObliviousDoHKeyPair::new` verlangt einen RNG aus `rand_core`.
 struct Rng;
 
 // `RngCore` ist in `rand_core` 0.10 nur noch ein Stub; implementiert wird
 // `TryRng`, `Rng` und `CryptoRng` folgen über Blanket-Impls.
-impl hpke::rand_core::TryRng for Rng {
+impl rand_core::TryRng for Rng {
     type Error = core::convert::Infallible;
 
     fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
@@ -282,7 +282,7 @@ impl hpke::rand_core::TryRng for Rng {
     }
 }
 
-impl hpke::rand_core::TryCryptoRng for Rng {}
+impl rand_core::TryCryptoRng for Rng {}
 
 const fn rand_adapter() -> Rng {
     Rng

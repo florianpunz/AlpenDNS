@@ -58,7 +58,7 @@ const ODOH_CONTENT_TYPE: &str = odoh_rs::ODOH_HTTP_HEADER;
 
 /// Zufall für die HPKE-Kapselung.
 ///
-/// `odoh-rs` führt die Traits aus `hpke::rand_core` in seiner Signatur; unser
+/// `odoh-rs` führt die Traits aus `rand_core` in seiner Signatur; unser
 /// `rand` ist eine andere Hauptversion. Die zehn Zeilen hier sind billiger als
 /// ein zweites Zufallssystem im Baum.
 struct Random;
@@ -68,7 +68,7 @@ struct Random;
 // solange der Fehlertyp `Infallible` ist. `CryptoRng` ist genauso ein Marker
 // über `TryCryptoRng`. Der Fehlerfall kann hier nicht eintreten: `rand::random`
 // kennt keinen.
-impl hpke::rand_core::TryRng for Random {
+impl rand_core::TryRng for Random {
     type Error = core::convert::Infallible;
 
     fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
@@ -87,7 +87,7 @@ impl hpke::rand_core::TryRng for Random {
     }
 }
 
-impl hpke::rand_core::TryCryptoRng for Random {}
+impl rand_core::TryCryptoRng for Random {}
 
 /// Ein ODoH-Weg zu genau einem Ziel, über genau einen Proxy.
 pub struct OdohTransport {
@@ -574,7 +574,7 @@ mod tests {
     fn random_bytes_are_not_all_the_same() {
         // Der Adapter ist der einzige Ort, an dem der Zufall für die
         // HPKE-Kapselung herkommt. Ein Fehler darin wäre still.
-        use hpke::rand_core::Rng as _;
+        use rand_core::Rng as _;
         let mut first = [0_u8; 32];
         let mut second = [0_u8; 32];
         Random.fill_bytes(&mut first);
